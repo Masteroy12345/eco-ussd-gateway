@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Éco-Responsable — Simulateur USSD *123# (60 écrans)</title>
+  <style>
+    :root { --g:#114B36; --gold:#E2B04A; --cream:#FAF9F5; --dark:#0D241C; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
+    body { background:linear-gradient(135deg,#0D241C,#114B36); color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .wrap { max-width:920px; width:100%; display:grid; grid-template-columns:1fr 340px; gap:28px; align-items:center; }
+    @media(max-width:780px){ .wrap { grid-template-columns:1fr; } }
+    .info h1 { font-size:28px; margin-bottom:10px; color:var(--gold); }
+    .info p { color:#d7e7e0; line-height:1.55; margin-bottom:14px; font-size:14px; }
+    .badge { display:inline-block; background:rgba(226,176,74,.18); border:1px solid var(--gold); color:var(--gold); padding:4px 10px; border-radius:99px; font-size:12px; font-weight:600; margin-bottom:12px; }
+    .meta { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:14px; font-size:12px; color:#cfe3da; line-height:1.7; }
+    .phone { background:#181d1b; border:6px solid #2b3530; border-radius:36px; padding:18px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+    .screen { background:#c7d8b5; color:#102014; border-radius:14px; padding:14px; min-height:240px; font-family:"Courier New",monospace; font-size:13px; white-space:pre-wrap; line-height:1.45; box-shadow:inset 0 2px 8px rgba(0,0,0,.22); margin-bottom:12px; }
+    .row { display:flex; gap:8px; margin-bottom:10px; }
+    input { flex:1; padding:10px 12px; border-radius:10px; border:none; font-size:14px; background:#252d2a; color:#fff; }
+    button { padding:10px 14px; border:none; border-radius:10px; font-weight:700; cursor:pointer; }
+    .send { background:var(--gold); color:#102014; }
+    .reset { background:#2d3b35; color:#fff; }
+    .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+    .pad button { background:#252d2a; color:#fff; padding:10px; font-size:15px; }
+    .pad button:hover { background:var(--g); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="info">
+      <div class="badge">USSD *123# · 100 % Sans Data · 60 Écrans</div>
+      <h1>Passerelle USSD Éco-Responsable</h1>
+      <p>Interface citoyenne et agent HYSACAM accessible depuis n'importe quel téléphone au Cameroun (MTN / Orange) sans connexion internet. Synchronisée en temps réel avec le backend Appwrite Kernel Forge.</p>
+      <div class="meta">
+        <div><strong>Endpoint API :</strong> <code>POST /api/ussd</code></div>
+        <div><strong>Appwrite :</strong> <code>https://appwrite.kernelforge.codes/v1</code></div>
+        <div><strong>Projet ID :</strong> <code>6b0e8422001e741bee56</code></div>
+        <div><strong>Shortcode :</strong> <code>*123#</code> (Yaoundé Pilote)</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="screen" id="screen">Composez *123# ou cliquez sur "Démarrer"</div>
+      <div class="row">
+        <input id="inp" placeholder="Choix (ex: 1)" />
+        <button class="send" onclick="sendChoice()">Envoyer</button>
+        <button class="reset" onclick="startSession()">*123#</button>
+      </div>
+      <div class="pad">
+        <button onclick="tap('1')">1</button><button onclick="tap('2')">2</button><button onclick="tap('3')">3</button>
+        <button onclick="tap('4')">4</button><button onclick="tap('5')">5</button><button onclick="tap('6')">6</button>
+        <button onclick="tap('7')">7</button><button onclick="tap('0')">0</button><button onclick="startSession()">↻</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let path = [];
+    async function callUssd(text) {
+      const r = await fetch('/api/ussd', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, phoneNumber: '+237677123456' })
+      });
+      const out = await r.text();
+      document.getElementById('screen').textContent = out.replace(/^(CON|END)\s*/, '');
+      if (out.startsWith('END')) path = [];
+    }
+    function startSession() { path = []; document.getElementById('inp').value = ''; callUssd(''); }
+    function sendChoice() {
+      const v = document.getElementById('inp').value.trim();
+      if (!v) return;
+      if (v === '0') path.pop(); else path.push(v);
+      document.getElementById('inp').value = '';
+      callUssd(path.join('*'));
+    }
+    function tap(n) { document.getElementById('inp').value = n; sendChoice(); }
+    startSession();
+  </script>
+</body>
+</html>

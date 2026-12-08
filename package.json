@@ -1,0 +1,9 @@
+{
+  "name": "eco-ussd-gateway",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Passerelle USSD (*123#) & SMS Éco-Responsable (60 écrans, Appwrite)",
+  "scripts": {
+    "validate": "node --check api/ussd.js && node --check api/health.js"
+  }
+}
