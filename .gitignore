@@ -1,0 +1,13 @@
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+build/
+coverage/
+.vscode/
+.idea/
