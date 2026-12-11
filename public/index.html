@@ -3,56 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Éco-Responsable — Simulateur USSD *123# (60 écrans)</title>
+  <title>Éco-Responsable — USSD / SMS (*123#)</title>
   <style>
-    :root { --g:#114B36; --gold:#E2B04A; --cream:#FAF9F5; --dark:#0D241C; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
-    body { background:linear-gradient(135deg,#0D241C,#114B36); color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
-    .wrap { max-width:920px; width:100%; display:grid; grid-template-columns:1fr 340px; gap:28px; align-items:center; }
-    @media(max-width:780px){ .wrap { grid-template-columns:1fr; } }
-    .info h1 { font-size:28px; margin-bottom:10px; color:var(--gold); }
-    .info p { color:#d7e7e0; line-height:1.55; margin-bottom:14px; font-size:14px; }
-    .badge { display:inline-block; background:rgba(226,176,74,.18); border:1px solid var(--gold); color:var(--gold); padding:4px 10px; border-radius:99px; font-size:12px; font-weight:600; margin-bottom:12px; }
-    .meta { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:14px; font-size:12px; color:#cfe3da; line-height:1.7; }
-    .phone { background:#181d1b; border:6px solid #2b3530; border-radius:36px; padding:18px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
-    .screen { background:#c7d8b5; color:#102014; border-radius:14px; padding:14px; min-height:240px; font-family:"Courier New",monospace; font-size:13px; white-space:pre-wrap; line-height:1.45; box-shadow:inset 0 2px 8px rgba(0,0,0,.22); margin-bottom:12px; }
-    .row { display:flex; gap:8px; margin-bottom:10px; }
-    input { flex:1; padding:10px 12px; border-radius:10px; border:none; font-size:14px; background:#252d2a; color:#fff; }
-    button { padding:10px 14px; border:none; border-radius:10px; font-weight:700; cursor:pointer; }
-    .send { background:var(--gold); color:#102014; }
-    .reset { background:#2d3b35; color:#fff; }
-    .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-    .pad button { background:#252d2a; color:#fff; padding:10px; font-size:15px; }
-    .pad button:hover { background:var(--g); }
+    :root { --bg:#081B14; --card:#0E2A20; --box:#172721; --border:#4D6358; --input:#163B2C; --gold:#DDA94B; --pill-bg:#14382A; --text:#F5F7F5; --muted:#B8C9C0; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    body { background:radial-gradient(circle at top,#144733 0%,#081B14 65%); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .layout { max-width:860px; width:100%; display:grid; grid-template-columns:1fr 340px; gap:36px; align-items:center; }
+    @media(max-width:780px){ .layout { grid-template-columns:1fr; justify-items:center; } }
+    .intro h1 { font-size:30px; font-weight:800; margin-bottom:10px; }
+    .intro h1 span { color:var(--gold); }
+    .intro p { color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:16px; }
+    .meta { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:14px 16px; font-size:12.5px; color:#d2e2da; line-height:1.8; }
+    .meta code { color:var(--gold); }
+
+    /* Pixel-perfect Figma 9:6 (USSD · 02 Accueil — 320x490) */
+    .ussd-device { width:336px; background:var(--card); border-radius:26px; overflow:hidden; box-shadow:0 28px 70px rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.08); }
+    .ussd-head { background:linear-gradient(105deg,#0D2D21 0%,#1A6949 100%); padding:22px 22px 18px; }
+    .ussd-head h2 { font-size:22px; font-weight:800; color:#fff; letter-spacing:-.2px; }
+    .ussd-head p { font-size:13px; color:var(--gold); margin-top:4px; font-weight:500; }
+    .ussd-body { padding:18px 18px 20px; }
+    .menu-lbl { font-size:11.5px; font-weight:800; letter-spacing:.6px; color:var(--gold); text-transform:uppercase; margin-bottom:12px; }
+    .ussd-box { background:var(--box); border:1px solid var(--border); border-radius:18px; padding:18px 16px 14px; }
+    .ussd-screen { color:#F2F6F4; font-size:14.5px; line-height:1.58; white-space:pre-wrap; min-height:145px; margin-bottom:14px; font-weight:400; }
+    .ussd-input { width:100%; background:var(--input); border:none; border-radius:6px; padding:11px 12px; color:#fff; font-size:15px; font-weight:700; outline:none; margin-bottom:14px; }
+    .ussd-input::placeholder { color:#7DA391; font-weight:500; }
+    .ussd-actions { display:flex; justify-content:space-between; align-items:center; padding:0 2px; }
+    .ussd-actions button { background:transparent; border:none; font-size:14px; cursor:pointer; padding:4px 2px; }
+    .btn-cancel { color:#D3DED8; font-weight:400; }
+    .btn-send { color:#fff; font-weight:800; }
+    .pills { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    .pill { background:var(--pill-bg); color:var(--gold); border:none; border-radius:9px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .pill:hover { background:#1C4D3A; }
+    .ussd-foot { margin-top:14px; font-size:11.5px; color:var(--gold); line-height:1.55; opacity:.92; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="info">
-      <div class="badge">USSD *123# · 100 % Sans Data · 60 Écrans</div>
-      <h1>Passerelle USSD Éco-Responsable</h1>
-      <p>Interface citoyenne et agent HYSACAM accessible depuis n'importe quel téléphone au Cameroun (MTN / Orange) sans connexion internet. Synchronisée en temps réel avec le backend Appwrite Kernel Forge.</p>
+  <div class="layout">
+    <div class="intro">
+      <h1>Éco-Responsable <span>USSD *123#</span></h1>
+      <p>Interface citoyenne et agent HYSACAM 100 % conforme à la maquette Figma (<code>USSD · 02 Accueil</code>), fonctionnant sans smartphone ni connexion internet sur MTN &amp; Orange Cameroun, synchronisée avec le backend Appwrite.</p>
       <div class="meta">
-        <div><strong>Endpoint API :</strong> <code>POST /api/ussd</code></div>
-        <div><strong>Appwrite :</strong> <code>https://appwrite.kernelforge.codes/v1</code></div>
+        <div><strong>API USSD Live :</strong> <code>POST /api/ussd</code></div>
+        <div><strong>Backend Appwrite :</strong> <code>appwrite.kernelforge.codes/v1</code></div>
         <div><strong>Projet ID :</strong> <code>6b0e8422001e741bee56</code></div>
-        <div><strong>Shortcode :</strong> <code>*123#</code> (Yaoundé Pilote)</div>
+        <div><strong>Parcours couverts :</strong> 60 écrans USSD &amp; SMS</div>
       </div>
     </div>
-    <div class="phone">
-      <div class="screen" id="screen">Composez *123# ou cliquez sur "Démarrer"</div>
-      <div class="row">
-        <input id="inp" placeholder="Choix (ex: 1)" />
-        <button class="send" onclick="sendChoice()">Envoyer</button>
-        <button class="reset" onclick="startSession()">*123#</button>
+
+    <div class="ussd-device">
+      <div class="ussd-head">
+        <h2>Éco-Responsable</h2>
+        <p>USSD / SMS · Démonstration</p>
       </div>
-      <div class="pad">
-        <button onclick="tap('1')">1</button><button onclick="tap('2')">2</button><button onclick="tap('3')">3</button>
-        <button onclick="tap('4')">4</button><button onclick="tap('5')">5</button><button onclick="tap('6')">6</button>
-        <button onclick="tap('7')">7</button><button onclick="tap('0')">0</button><button onclick="startSession()">↻</button>
+      <div class="ussd-body">
+        <div class="menu-lbl" id="menuLbl">MENU PRINCIPAL</div>
+        <div class="ussd-box">
+          <div class="ussd-screen" id="screen">ECO-RESPONSABLE
+
+1. Signaler un bac plein
+2. Signaler un dépôt sauvage
+3. Suivre mon signalement
+0. Quitter</div>
+          <input id="inp" class="ussd-input" value="1" placeholder="Saisir un choix (ex: 1)" onkeydown="if(event.key==='Enter')sendChoice()" />
+          <div class="ussd-actions">
+            <button class="btn-cancel" onclick="startSession()">Annuler</button>
+            <button class="btn-send" onclick="sendChoice()">Envoyer</button>
+          </div>
+        </div>
+        <div class="pills">
+          <button class="pill" onclick="quick('1')">Signaler</button>
+          <button class="pill" onclick="quick('6')">Suivre</button>
+          <button class="pill" onclick="startSession()">Quitter</button>
+        </div>
+        <div class="ussd-foot">
+          *123# · Code opérateur pilote Yaoundé<br/>
+          Sans Internet · Contenu texte uniquement
+        </div>
       </div>
     </div>
   </div>
+
   <script>
     let path = [];
     async function callUssd(text) {
@@ -63,17 +93,19 @@
       });
       const out = await r.text();
       document.getElementById('screen').textContent = out.replace(/^(CON|END)\s*/, '');
+      document.getElementById('menuLbl').textContent = path.length ? `ÉTAPE ${path.join(' › ')}` : 'MENU PRINCIPAL';
       if (out.startsWith('END')) path = [];
     }
-    function startSession() { path = []; document.getElementById('inp').value = ''; callUssd(''); }
+    function startSession() { path = []; document.getElementById('inp').value = '1'; callUssd(''); }
     function sendChoice() {
       const v = document.getElementById('inp').value.trim();
       if (!v) return;
-      if (v === '0') path.pop(); else path.push(v);
+      if (v === '0') { startSession(); return; }
+      path.push(v);
       document.getElementById('inp').value = '';
       callUssd(path.join('*'));
     }
-    function tap(n) { document.getElementById('inp').value = n; sendChoice(); }
+    function quick(n) { path = [n]; document.getElementById('inp').value = ''; callUssd(n); }
     startSession();
   </script>
 </body>
